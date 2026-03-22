@@ -1,0 +1,519 @@
+/* PREMIUM BLACK & GOLD THEME (vFocus AI) */
+:root {
+    --color-black: #000000;
+    --color-card: #0a0a0a;
+    --color-dark-gray: #161616;
+    --color-gold: #D4AF37;
+    --color-gold-dim: #8a701e;
+    --color-text-main: #ffffff;
+    --color-text-muted: #888888;
+    --color-danger: #cf3333;
+    --color-success: #33cf6a;
+}
+
+body {
+    background-color: var(--color-black);
+    color: var(--color-text-main);
+    font-family: 'Roboto', -apple-system, sans-serif;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* APP CONTAINER */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+/* HEADER */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    border-bottom: 1px solid #222;
+    padding-bottom: 16px;
+}
+
+.brand-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #fff;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.brand-gold {
+    color: var(--color-gold);
+}
+
+.user-badge {
+    font-size: 10px;
+    background: #111;
+    color: var(--color-gold);
+    padding: 4px 8px;
+    border: 1px solid #333;
+    border-radius: 4px;
+    font-family: monospace;
+    text-transform: uppercase;
+}
+
+/* DASHBOARD CARDS */
+.dashboard-grid {
+    display: grid;
+    gap: 16px;
+}
+
+.menu-card {
+    background: linear-gradient(145deg, #111 0%, #0a0a0a 100%);
+    border: 1px solid #222;
+    border-left: 3px solid var(--color-gold);
+    border-radius: 8px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+}
+
+.menu-card:active {
+    transform: scale(0.98);
+    border-color: var(--color-gold);
+}
+
+.menu-icon-box {
+    color: var(--color-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: rgba(212, 175, 55, 0.05);
+    /* very dim gold */
+    border-radius: 8px;
+    margin-right: 16px;
+}
+
+.menu-text {
+    flex: 1;
+}
+
+.menu-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 4px 0;
+    text-transform: uppercase;
+}
+
+.menu-desc {
+    font-size: 11px;
+    color: #666;
+    margin: 0;
+}
+
+/* STATUS WIDGET (Instead of Geo-Loc) */
+.status-widget {
+    background: #080808;
+    border: 1px solid #1a1a1a;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.status-label {
+    font-size: 10px;
+    color: #555;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-value {
+    font-size: 12px;
+    color: var(--color-success);
+    font-family: monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-success);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--color-success);
+    animation: flash 2s infinite;
+}
+
+@keyframes flash {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+/* LIVE SCANNER (4:5 Ratio) */
+.scanner-viewport {
+    position: relative;
+    width: 100%;
+    /* Maintain 4:5 Aspect Ratio approximately */
+    aspect-ratio: 4/5;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    border: 1px solid #333;
+}
+
+.scanner-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.scanner-overlay {
+    position: absolute;
+    inset: 0;
+    border: 2px solid rgba(212, 175, 55, 0.3);
+    /* Corners */
+    background:
+        linear-gradient(to right, var(--color-gold) 2px, transparent 2px) 0 0,
+        linear-gradient(to bottom, var(--color-gold) 2px, transparent 2px) 0 0,
+        linear-gradient(to left, var(--color-gold) 2px, transparent 2px) 100% 0,
+        linear-gradient(to bottom, var(--color-gold) 2px, transparent 2px) 100% 0,
+        linear-gradient(to right, var(--color-gold) 2px, transparent 2px) 0 100%,
+        linear-gradient(to top, var(--color-gold) 2px, transparent 2px) 0 100%,
+        linear-gradient(to left, var(--color-gold) 2px, transparent 2px) 100% 100%,
+        linear-gradient(to top, var(--color-gold) 2px, transparent 2px) 100% 100%;
+    background-repeat: no-repeat;
+    background-size: 20px 20px;
+}
+
+/* ENROLLMENT */
+.enroll-steps {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.step-indicator {
+    flex: 1;
+    height: 4px;
+    background: #222;
+    border-radius: 2px;
+}
+
+.step-indicator.active {
+    background: var(--color-gold);
+}
+
+/* COMMON UTILS */
+.action-btn {
+    background: var(--color-gold);
+    color: #000;
+    font-weight: 800;
+    text-transform: uppercase;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.action-btn:disabled {
+    opacity: 0.5;
+    background: #444;
+}
+
+.secondary-btn {
+    background: #222;
+    color: #fff;
+    border: 1px solid #444;
+}
+
+/* AUTH STYLES - Merging into mobile.css */
+
+/* IMPROVED FORM STYLES */
+.auth-container {
+    background-color: var(--color-black);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+}
+
+.input-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.input-label {
+    font-size: 12px;
+    color: var(--color-gold);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    /* Space between label and input */
+    letter-spacing: 0.5px;
+}
+
+.auth-input,
+input,
+select,
+textarea {
+    width: 100%;
+    background-color: #1a1a1a !important;
+    border: 1px solid #333 !important;
+    color: #fff !important;
+    padding: 16px !important;
+    font-size: 16px !important;
+    border-radius: 8px;
+    outline: none;
+    box-sizing: border-box;
+    /* Prevents overflow */
+    transition: all 0.2s ease;
+}
+
+.auth-input:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--color-gold) !important;
+    background-color: #222 !important;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.1);
+}
+
+.submit-btn,
+.action-btn {
+    background: var(--color-gold);
+    color: #000;
+    font-weight: 800;
+    padding: 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 10px;
+    width: 100%;
+    letter-spacing: 1px;
+}
+
+/* TOGGLE BUTTONS (Suspect/VIP & Config Types) */
+.toggle-group {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    width: 100%;
+}
+
+.toggle-btn {
+    flex: 1;
+    padding: 14px;
+    background: #111;
+    border: 1px solid #333;
+    color: #666;
+    font-weight: bold;
+    font-size: 14px;
+    text-transform: uppercase;
+    text-align: center;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.toggle-btn.active {
+    background: var(--color-gold);
+    color: #000;
+    border-color: var(--color-gold);
+}
+
+.error-box {
+    background: rgba(207, 51, 51, 0.2);
+    color: #ff6b6b;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-align: center;
+    border: 1px solid #cf3333;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+/* OVERLAY POPUPS (For Live Agent) */
+.overlay-alert {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.95);
+    border: 2px solid var(--color-danger);
+    padding: 24px;
+    border-radius: 12px;
+    text-align: center;
+    z-index: 50;
+    animation: popup-bounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    width: 85%;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+.overlay-vip {
+    border-color: var(--color-gold);
+}
+
+@keyframes popup-bounce {
+    0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+}
+
+.alert-face {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #333;
+    margin: 0 auto 12px;
+    border: 2px solid #fff;
+    overflow: hidden;
+}
+
+.alert-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.slot-active {
+    border-color: var(--color-gold);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+/* ENHANCED VISIBILITY THEME */
+
+/* Text Sizes */
+body {
+    font-size: 16px;
+    /* Base size increase */
+}
+
+h1,
+.brand-title {
+    font-size: 28px !important;
+}
+
+h2,
+.header-title {
+    font-size: 24px !important;
+}
+
+h3,
+.card-title,
+.menu-title {
+    font-size: 18px !important;
+}
+
+p,
+.card-subtitle,
+.menu-desc {
+    font-size: 14px !important;
+    color: #aaa !important;
+    /* Lighter grey for better contrast */
+}
+
+/* Form Visibility */
+input,
+select,
+textarea {
+    font-size: 18px !important;
+    background-color: #1a1a1a !important;
+    /* Dark Grey box, not black */
+    color: #ffffff !important;
+    border: 1px solid #444 !important;
+    padding: 16px !important;
+}
+
+input::placeholder {
+    color: #666 !important;
+}
+
+input:focus {
+    border-color: var(--color-gold) !important;
+    background-color: #222 !important;
+}
+
+/* Button Sizes */
+button,
+.action-btn {
+    min-height: 50px;
+    font-size: 16px !important;
+}
+
+/* NET MONITORING SPECIFIC */
+.stream-container-5-4 {
+    aspect-ratio: 5/4;
+    width: 100%;
+    background: #000;
+    border: 2px solid #333;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.stream-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.alert-list-item {
+    background: #111;
+    border-bottom: 1px solid #333;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.alert-list-item:last-child {
+    border-bottom: none;
+}
+
+.timestamp {
+    font-family: monospace;
+    color: var(--color-gold);
+    font-size: 12px;
+}
+
+.cam-badge {
+    background: #333;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    margin-left: 8px;
+}

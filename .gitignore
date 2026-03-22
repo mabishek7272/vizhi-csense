@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# IDEs
+.idea/
+.vscode/
+
+# Local config / secrets
+.env
+.env.*
+
+# Local databases / runtime state
+*.db
+flask_session/
+coreai/flask_session/
+
+# Generated media / runtime outputs (remove these lines if you want to version data)
+coreai/output/
+coreai/alerts/
+coreai/uploads/
+coreai/suspect_embeddings/
+suspects/

@@ -1,0 +1,8 @@
+[
+  {
+    "url": "rtsp://airivu:airivu%401234@192.168.0.5:554/stream1",
+    "source_type": "ip_camera",
+    "name": "Camera 1",
+    "configured_at": "2026-01-11T19:01:08.153411"
+  }
+]

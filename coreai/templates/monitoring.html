@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Monitoring - Vizhi-FocusAI</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+      <style>
+    .monitoring-section {
+      background: #0F172A;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+      border: 1px solid #1F2937;
+      margin-bottom: 25px;
+      border-top: 2px solid #C8A951;
+    }
+
+    .monitoring-section h2 {
+      color: #C8A951;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    .video-container {
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      margin-bottom: 20px;
+      border: 3px solid #C8A951;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-placeholder {
+      color: rgba(197, 160, 33, 0.6);
+      text-align: center;
+      padding: 40px;
+    }
+
+    .video-placeholder h3 {
+      margin-bottom: 10px;
+      color: #C5A021;
+    }
+
+    .control-panel {
+      background: #0B0E14;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #1F2937;
+      margin-bottom: 20px;
+    }
+
+    .control-panel h3 {
+      margin-bottom: 15px;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: #C8A951;
+      color: #0B0E14;
+      font-weight: 700;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(200, 169, 81, 0.3);
+      background: #B8962E;
+    }
+
+    .btn-danger {
+      background: #0F172A;
+      color: #E5E7EB;
+      border: 1px solid #1F2937;
+    }
+
+    .btn-danger:hover {
+      background: #1F2937;
+      color: #C8A951;
+      border-color: #C8A951;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: #111;
+      border: 1px solid #C5A021;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #C5A021;
+    }
+
+    .status-badge.active {
+      background: #e6fffa;
+      color: #2b8a3e;
+      border: 1px solid #38a169;
+    }
+
+    .status-badge.inactive {
+      background: #fff5f5;
+      color: #c53030;
+      border: 1px solid #feb2b2;
+    }
+
+    .status-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-item {
+      background: #0B0E14;
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid #C8A951;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    .stat-label {
+      color: #999;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .alert-log {
+      background: #f9f9f9;
+      border-radius: 12px;
+      padding: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .alert-log h3 {
+      margin-bottom: 15px;
+      color: #C8A951;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .alert-item {
+      background: #0B0E14;
+      padding: 12px;
+      border: 1px solid #1F2937;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #E5E7EB;
+    }
+
+    .alert-time {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .alert-suspect {
+      color: #C8A951;
+      font-weight: 700;
+    }
+
+    .alert-confidence {
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 5px;
+      font-size: 12px;
+    }
+
+    .alert-log-empty {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.4);
+      padding: 30px;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(200, 169, 81, 0.3);
+      border-radius: 50%;
+      border-top-color: #C8A951;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .status-message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status-success {
+      background: rgba(200, 169, 81, 0.1);
+      color: #E5E7EB;
+      border-left: 4px solid #C8A951;
+      display: block;
+    }
+
+    .status-error {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-left: 4px solid #ffffff;
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      color: #E5E7EB;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+  </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <nav class="sidebar">
+        <div class="logo">
+          <div class="logo-icon"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo"></div>
+          <div class="logo-text">
+            <div class="logo-title">VIZHI</div>
+            <div class="logo-subtitle">v1.0</div>
+          </div>
+        </div>
+
+        <ul class="nav-menu">
+          <li>
+            <a href="/dashboard" class="nav-item"
+              > Dashboard</a
+            >
+          </li>
+          <li>
+            <a href="/configuration" class="nav-item"
+              >Configuration</a
+            >
+          </li>
+          <li>
+            <a href="/enrollment" class="nav-item"
+              >Suspect Management</a
+            >
+          </li>
+          <li>
+            <a href="/monitoring" class="nav-item active"
+              > Live Monitoring</a
+            >
+          </li>
+        </ul>
+
+        <div class="nav-footer">
+          <a href="/logout" class="logout-btn"> Logout</a>
+        </div>
+      </nav>
+
+      <div class="main-content">
+        <header class="top-bar">
+          <h1>Live Threat Detection</h1>
+          <div class="user-info">
+            <span class="user-name">System Administrator</span>
+            <div class="user-avatar">A</div>
+          </div>
+        </header>
+
+        <div class="content-area">
+          <div class="monitoring-section">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 20px;
+              "
+            >
+              <h2>📹 Live Video Stream</h2>
+              <div id="streamStatus" class="status-badge inactive">
+                <div class="status-indicator"></div>
+                Offline
+              </div>
+            </div>
+
+            <div class="status-message" id="statusMessage"></div>
+
+            <div class="video-container" id="videoContainer">
+              <img
+                id="videoStream"
+                src=""
+                style="
+                  width: 100%;
+                  height: 100%;
+                  object-fit: contain;
+                  display: none;
+                "
+              />
+              <div class="video-placeholder" id="videoPlaceholder">
+                <h3>📹 Video Stream</h3>
+                <p>Configure camera and start monitoring</p>
+              </div>
+            </div>
+
+            <div class="control-panel">
+              <h3>⚙️ Monitoring Controls</h3>
+
+              <div class="form-group" style="margin-bottom: 15px">
+                <label for="cameraUrlInput">Camera URL</label>
+                <input
+                  type="text"
+                  id="cameraUrlInput"
+                  placeholder="10.124.82.38:8080 or http://192.168.1.5:8080"
+                  style="font-family: monospace"
+                />
+                <div
+                  style="
+                    font-size: 11px;
+                    color: #666;
+                    margin-top: 5px;
+                    line-height: 1.4;
+                  "
+                >
+                  <strong>Format:</strong> IP:Port (use colon `:` not dot
+                  `.`)<br />
+                  <strong>Examples:</strong> <code>10.124.82.38:8080</code> or
+                  <code>http://192.168.1.5:8080</code><br />
+                  <strong>From Phone:</strong> Start IP Webcam app and copy the
+                  exact URL shown
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 15px">
+                <label for="rtspUrlInput">RTSP Camera URL (Optional)</label>
+                <input
+                  type="text"
+                  id="rtspUrlInput"
+                  placeholder="rtsp://192.168.1.100:554/stream"
+                  style="font-family: monospace"
+                />
+                <div
+                  style="
+                    font-size: 11px;
+                    color: #666;
+                    margin-top: 5px;
+                    line-height: 1.4;
+                  "
+                >
+                  <strong>RTSP Stream:</strong> For professional CCTV cameras<br />
+                  <strong>Format:</strong>
+                  <code>rtsp://[user:pass@]IP:port/path</code><br />
+                  <strong>Examples:</strong>
+                  <code>rtsp://192.168.1.100:554/stream</code> or
+                  <code
+                    >rtsp://admin:password@192.168.1.50:554/Streaming/Channels/101</code
+                  ><br />
+                  <strong>Note:</strong> Leave empty to use Camera URL above
+                </div>
+              </div>
+
+              <div class="button-group">
+                <button class="btn btn-primary" id="testBtn" onclick="testCamera()">
+                  🔧 Test Camera
+                </button>
+                <button class="btn btn-primary" id="startBtn" onclick="startMonitoring()">
+                  ▶️ Start Monitoring
+                </button>
+                <button
+                  class="btn btn-danger"
+                  id="stopBtn"
+                  onclick="stopMonitoring()"
+                  style="display: none"
+                >
+                  ⏹️ Stop Monitoring
+                </button>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-item">
+                <div class="stat-label">Processing Status</div>
+                <div class="stat-value" id="frameCount">0</div>
+                <div style="font-size: 12px; color: #999">Frames processed</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Stream Status</div>
+                <div class="stat-value" id="frameStatus">No frames</div>
+                <div style="font-size: 12px; color: #999">
+                  Frame availability
+                </div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-label">Active Tracks</div>
+                <div class="stat-value" id="trackCount">0</div>
+                <div style="font-size: 12px; color: #999">
+                  Detected entities
+                </div>
+              </div>
+              <div class="stat-item" style="border-left-color: #ff6b6b">
+                <div class="stat-label">Threat Detections</div>
+                <div class="stat-value" id="alertCount">0</div>
+                <div style="font-size: 12px; color: #999">Alerts triggered</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="monitoring-section">
+            <h2>🚨 Detection Log</h2>
+            <div id="alertLog" class="alert-log">
+              <div class="alert-log-empty">
+                No detections yet. Start monitoring to begin.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let monitoringActive = false;
+      let statusUpdateInterval = null;
+
+      async function testCamera() {
+        const cameraUrl = document.getElementById("cameraUrlInput").value;
+        const rtspUrl = document.getElementById("rtspUrlInput").value;
+        const statusMsg = document.getElementById("statusMessage");
+
+        // Use RTSP URL if provided, otherwise use camera URL
+        const urlToTest = rtspUrl.trim() || cameraUrl;
+
+        if (!urlToTest) {
+          statusMsg.textContent =
+            "[ERROR] Please enter a camera URL or RTSP stream";
+          statusMsg.className = "status-message status-error";
+          return;
+        }
+
+        statusMsg.textContent = "[LOADING] Testing camera connection...";
+        statusMsg.className = "status-message status-info";
+
+        try {
+          const response = await fetch("/api/test-camera", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ camera_url: urlToTest }),
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            statusMsg.textContent = `[SUCCESS] Camera OK! URL: ${data.formatted_url} (${data.frame_size})`;
+            statusMsg.className = "status-message status-success";
+          } else {
+            statusMsg.textContent = `[ERROR] ${data.message}. Tried URL: ${data.formatted_url}`;
+            statusMsg.className = "status-message status-error";
+          }
+        } catch (error) {
+          statusMsg.textContent = "[ERROR] Connection failed: " + error.message;
+          statusMsg.className = "status-message status-error";
+        }
+      }
+
+      async function startMonitoring() {
+        const cameraUrl = document.getElementById("cameraUrlInput").value;
+        const rtspUrl = document.getElementById("rtspUrlInput").value;
+        const btn = document.getElementById("startBtn");
+        const statusMsg = document.getElementById("statusMessage");
+
+        // Use RTSP URL if provided, otherwise use camera URL
+        const urlToUse = rtspUrl.trim() || cameraUrl;
+
+        if (!urlToUse) {
+          statusMsg.textContent =
+            "[ERROR] Please enter a camera URL or RTSP stream";
+          statusMsg.className = "status-message status-error";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>Starting...';
+
+        try {
+          const response = await fetch("/api/start-monitoring", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ camera_url: urlToUse }),
+          });
+
+          const data = await response.json();
+          if (response.ok) {
+            monitoringActive = true;
+            document.getElementById("stopBtn").style.display = "inline-flex";
+            btn.style.display = "none";
+            updateStreamStatus("active");
+            statusMsg.textContent = `✓ Monitoring started - watching for ${data.suspects_monitored} suspect(s) | URL: ${data.camera_url}`;
+            statusMsg.className = "status-message status-success";
+
+            // Show video stream
+            document.getElementById("videoPlaceholder").style.display = "none";
+            const videoImg = document.getElementById("videoStream");
+            videoImg.style.display = "block";
+            videoImg.src = "/api/video-feed?t=" + Date.now();
+
+            // Start updating status
+            statusUpdateInterval = setInterval(updateMonitoringStatus, 1000);
+          } else {
+            statusMsg.textContent = `✗ ${data.message}`;
+            statusMsg.className = "status-message status-error";
+            btn.disabled = false;
+            btn.innerHTML = "▶️ Start Monitoring";
+          }
+        } catch (error) {
+          statusMsg.textContent = "✗ Error: " + error.message;
+          statusMsg.className = "status-message status-error";
+          btn.disabled = false;
+          btn.innerHTML = "▶️ Start Monitoring";
+        }
+      }
+
+      async function stopMonitoring() {
+        const stopBtn = document.getElementById("stopBtn");
+        const startBtn = document.getElementById("startBtn");
+
+        try {
+          await fetch("/api/stop-monitoring", { method: "POST" });
+          monitoringActive = false;
+          updateStreamStatus("inactive");
+          stopBtn.style.display = "none";
+          startBtn.style.display = "inline-flex";
+          startBtn.disabled = false;
+          startBtn.innerHTML = "▶️ Start Monitoring";
+
+          // Hide video stream
+          document.getElementById("videoStream").style.display = "none";
+          document.getElementById("videoPlaceholder").style.display = "block";
+
+          if (statusUpdateInterval) {
+            clearInterval(statusUpdateInterval);
+          }
+        } catch (error) {
+          console.error("Error stopping monitoring:", error);
+        }
+      }
+
+      function updateStreamStatus(status) {
+        const badge = document.getElementById("streamStatus");
+        if (status === "active") {
+          badge.className = "status-badge active";
+          badge.innerHTML = '<div class="status-indicator"></div>Live';
+        } else {
+          badge.className = "status-badge inactive";
+          badge.innerHTML = '<div class="status-indicator"></div>Offline';
+        }
+      }
+
+      async function updateMonitoringStatus() {
+        try {
+          const response = await fetch("/api/monitoring-status");
+          const data = await response.json();
+
+          if (!data.active) {
+            monitoringActive = false;
+            updateStreamStatus("inactive");
+            clearInterval(statusUpdateInterval);
+            return;
+          }
+
+          document.getElementById("frameCount").textContent = data.frame_count;
+          document.getElementById("trackCount").textContent =
+            data.active_tracks;
+          document.getElementById("alertCount").textContent = data.total_alerts;
+
+          // Show frame availability
+          const frameStatusEl = document.getElementById("frameStatus");
+          if (data.frame_available && data.frame_size) {
+            frameStatusEl.textContent = `✓ ${data.frame_size}`;
+            frameStatusEl.style.color = "#2ecc71";
+          } else {
+            frameStatusEl.textContent = "⏳ Buffering...";
+            frameStatusEl.style.color = "#f39c12";
+          }
+
+          // Load and refresh alerts on every status update
+          loadAlerts();
+        } catch (error) {
+          console.error("Error updating status:", error);
+        }
+      }
+
+      async function loadAlerts() {
+        try {
+          const response = await fetch("/api/alerts");
+          const alerts = await response.json();
+          const alertLog = document.getElementById("alertLog");
+
+          if (alerts.length === 0) {
+            alertLog.innerHTML =
+              '<div class="alert-log-empty">[SEARCH] Waiting for detections... Monitoring in progress</div>';
+            return;
+          }
+
+          // Show latest 10 alerts in reverse chronological order
+          alertLog.innerHTML = alerts
+            .slice(-10)
+            .reverse()
+            .map(
+              (alert, index) => `
+                    <div class="alert-item" style="border-left: 4px solid #ff6b6b;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <div class="alert-suspect" style="font-weight: bold; color: #ff6b6b;">
+                                [THREAT] ${alert.suspect.toUpperCase()}
+                            </div>
+                            <div style="font-size: 11px; color: #999;">Alert #${
+                              alerts.length - index
+                            }</div>
+                        </div>
+                        <div class="alert-time" style="margin-bottom: 5px;">
+                            [TIME] ${new Date(alert.timestamp).toLocaleString()}
+                        </div>
+                        <div class="alert-confidence" style="padding: 8px; background: #fff3cd; border-radius: 4px; color: #856404;">
+                            <strong>Confidence:</strong> ${(
+                              alert.similarity * 100
+                            ).toFixed(1)}% | 
+                            <strong>Track:</strong> ${alert.track_id}
+                        </div>
+                    </div>
+                `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading alerts:", error);
+          document.getElementById("alertLog").innerHTML =
+            '<div class="alert-log-empty">Error loading alerts</div>';
+        }
+      }
+
+      // Load initial data
+      loadAlerts();
+    </script>
+  </body>
+</html>

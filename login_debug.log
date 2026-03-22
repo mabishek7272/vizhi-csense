@@ -1,0 +1,23 @@
+LOGIN ATTEMPT: User='admin' Pass='admin123'
+SUCCESS: admin
+LOGIN ATTEMPT: User='kg1@vizhi@amgi.com' Pass='Pass@12345'
+LOGIN ATTEMPT: User='admin' Pass='admin123'
+SUCCESS: admin
+LOGIN ATTEMPT: User='admin' Pass='admin123'
+SUCCESS: admin
+LOGIN ATTEMPT: User='kg1.vizhi@amgi.com' Pass='Pass@12345'
+SUCCESS: kg1.vizhi@amgi.com
+LOGIN ATTEMPT: User='admin' Pass='admin123'
+SUCCESS: admin
+LOGIN ATTEMPT: User='kg1.vizhi@amgi.com' Pass='Pass@12345'
+SUCCESS: kg1.vizhi@amgi.com
+LOGIN ATTEMPT: User='kg1.vizhi@amgi.com' Pass='Pass@12345'
+SUCCESS: kg1.vizhi@amgi.com
+LOGIN ATTEMPT: User='kg1.vizhi@amgi.com' Pass='Pass@12345'
+SUCCESS: kg1.vizhi@amgi.com
+LOGIN ATTEMPT: User='kg1.vizhi@amgi.com' Pass='Pass@12345'
+SUCCESS: kg1.vizhi@amgi.com
+LOGIN ATTEMPT: User='kg1.vizhi@amgi.com' Pass='Pass@12345'
+SUCCESS: kg1.vizhi@amgi.com
+LOGIN ATTEMPT: User='kg1.vizhi@amgi.com' Pass='Pass@12345'
+SUCCESS: kg1.vizhi@amgi.com

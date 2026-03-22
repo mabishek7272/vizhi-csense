@@ -1,0 +1,69 @@
+{
+  "application": {
+    "name": "CCTV Threat Detection System",
+    "version": "1.0.0",
+    "description": "Professional Intelligent Threat Detection Platform"
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "debug": true,
+    "max_content_length": 52428800
+  },
+  "security": {
+    "secret_key": "change-this-in-production",
+    "session_timeout": 3600,
+    "default_credentials": {
+      "username": "admin",
+      "password": "admin123"
+    }
+  },
+  "detection": {
+    "match_threshold": 0.40,
+    "confirmation_frames": 5,
+    "max_track_age": 30,
+    "alert_cooldown": 50,
+    "frame_skip": 2,
+    "scale": 0.6,
+    "min_face_area": 1600,
+    "max_faces": 5
+  },
+  "camera": {
+    "default_source": "ip_camera",
+    "ip_camera_format": "http://<ip>:<port>/video",
+    "rtsp_camera_format": "rtsp://<ip>:<port>/stream",
+    "connection_timeout": 5
+  },
+  "storage": {
+    "suspects_dir": "suspects",
+    "embeddings_dir": "suspect_embeddings",
+    "alerts_dir": "alerts",
+    "uploads_dir": "uploads",
+    "alert_log_file": "alerts.json",
+    "config_file": "camera_config.json"
+  },
+  "image_processing": {
+    "max_upload_size_mb": 50,
+    "allowed_extensions": ["jpg", "jpeg", "png", "bmp"],
+    "face_angles": [
+      "frontal",
+      "left_profile",
+      "right_profile",
+      "left_45",
+      "right_45",
+      "top"
+    ]
+  },
+  "ui": {
+    "theme": "professional-dark",
+    "language": "en",
+    "timezone": "UTC",
+    "date_format": "YYYY-MM-DD HH:MM:SS"
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "system.log",
+    "max_size_mb": 100,
+    "backup_count": 5
+  }
+}

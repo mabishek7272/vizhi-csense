@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline Analysis - Security Operations</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <style>
+      .analysis-container {
+        max-width: 1200px;
+        margin: 20px auto;
+      }
+
+      .upload-zone {
+        background: #0f172a;
+        border: 2px dashed #1f2937;
+        border-radius: 12px;
+        padding: 60px;
+        text-align: center;
+        transition: all 0.3s;
+        margin-bottom: 30px;
+        cursor: pointer;
+      }
+
+      .upload-zone:hover {
+        border-color: #2563eb;
+        background: rgba(37, 99, 235, 0.05);
+      }
+
+      .upload-icon {
+        font-size: 48px;
+        margin-bottom: 20px;
+        display: block;
+      }
+
+      .analysis-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+      }
+
+      .video-preview {
+        background: #000;
+        aspect-ratio: 16/9;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #1f2937;
+      }
+
+      .results-panel {
+        background: #0f172a;
+        border-radius: 12px;
+        padding: 25px;
+        border: 1px solid #1f2937;
+        border-top: 2px solid #2563eb;
+      }
+
+      .results-panel h3 {
+        color: #c8a951;
+        margin-bottom: 20px;
+        font-size: 18px;
+      }
+
+      .result-item {
+        padding: 15px;
+        background: #111827;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .result-thumbnail {
+        width: 50px;
+        height: 50px;
+        background: #000;
+        border-radius: 4px;
+      }
+
+      .result-info h4 {
+        font-size: 14px;
+        color: #e5e7eb;
+        margin-bottom: 4px;
+      }
+
+      .result-info p {
+        font-size: 12px;
+        color: #9ca3af;
+      }
+
+      .btn-offline {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .btn-offline:hover {
+        background: #1d4ed8;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app-container">
+      <nav class="sidebar">
+        <div class="logo">
+          <div class="logo-icon">
+            <img
+              src="{{ url_for('static', filename='images/logo.png') }}"
+              alt="Vizhi Logo"
+            />
+          </div>
+          <div class="logo-text">
+            <div class="logo-title">VIZHI</div>
+            <div class="logo-subtitle">Offline mode</div>
+          </div>
+        </div>
+
+        <ul class="nav-menu">
+          <li>
+            <a href="/mode-selection" class="nav-item">Switch Mode</a>
+          </li>
+          <li>
+            <a href="/offline-analysis" class="nav-item active">Lab Analysis</a>
+          </li>
+        </ul>
+
+        <div class="nav-footer">
+          <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+      </nav>
+
+      <div class="main-content">
+        <header class="top-bar">
+          <h1>Forensic Analysis Lab</h1>
+          <div class="user-info">
+            <span class="user-name">Forensic Expert</span>
+            <div class="user-avatar" style="background: #2563eb">F</div>
+          </div>
+        </header>
+
+        <div class="content-area">
+          <div class="analysis-container">
+            <div
+              class="upload-zone"
+              onclick="document.getElementById('videoInput').click()"
+            >
+              <input
+                type="file"
+                id="videoInput"
+                accept="video/*"
+                style="display: none"
+                onchange="handleFileSelect(event)"
+              />
+              <span class="upload-icon">📁</span>
+              <h2 style="color: #e5e7eb; margin-bottom: 10px">
+                Upload Recorded Footage
+              </h2>
+              <p style="color: #9ca3af; margin-bottom: 25px">
+                Support MP4, AVI, MKV up to 500MB
+              </p>
+              <button class="btn-offline">Browse Files</button>
+            </div>
+
+            <div class="analysis-grid">
+              <div class="video-preview" id="videoContainer">
+                <p style="color: #4b5563">Upload video to start analysis</p>
+              </div>
+
+              <div class="results-panel">
+                <h3>Detected Matches</h3>
+                <div id="resultsList">
+                  <p style="color: #4b5563; text-align: center; padding: 40px">
+                    No results yet
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      let uploadedFile = null;
+      let originalVideoUrl = null;
+
+      async function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        uploadedFile = file;
+        const videoContainer = document.getElementById("videoContainer");
+        originalVideoUrl = URL.createObjectURL(file);
+
+        // Show original video
+        videoContainer.innerHTML = `
+          <div style="display: flex; flex-direction: column; width: 100%; height: 100%; gap: 20px;">
+            <video id="uploadedVideo" controls style="width: 100%; height: 70%; border-radius: 12px; object-fit: contain; background: #000;">
+              <source src="${originalVideoUrl}" type="${file.type}">
+              Your browser does not support the video tag.
+            </video>
+            
+            <div style="background: #0f172a; padding: 20px; border-radius: 8px; border: 1px solid #1f2937;">
+              <h4 style="color: #c8a951; margin-top: 0; margin-bottom: 15px;">Video Filters</h4>
+              
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+                <div>
+                  <label style="color: #e5e7eb; display: block; margin-bottom: 8px; font-size: 13px;">
+                    Brightness: <span id="brightnessValue" style="color: #2563eb; font-weight: bold;">100</span>%
+                  </label>
+                  <input type="range" id="brightness" min="0" max="200" value="100" style="width: 100%;" onchange="updateVideoFilter()">
+                </div>
+                
+                <div>
+                  <label style="color: #e5e7eb; display: block; margin-bottom: 8px; font-size: 13px;">
+                    Contrast: <span id="contrastValue" style="color: #2563eb; font-weight: bold;">100</span>%
+                  </label>
+                  <input type="range" id="contrast" min="0" max="200" value="100" style="width: 100%;" onchange="updateVideoFilter()">
+                </div>
+                
+                <div>
+                  <label style="color: #e5e7eb; display: block; margin-bottom: 8px; font-size: 13px;">
+                    Saturation: <span id="saturationValue" style="color: #2563eb; font-weight: bold;">100</span>%
+                  </label>
+                  <input type="range" id="saturation" min="0" max="200" value="100" style="width: 100%;" onchange="updateVideoFilter()">
+                </div>
+              </div>
+              
+              <button class="btn-offline" onclick="startAnalysis()" style="width: 100%; margin-top: 10px;">
+                🚀 Start Processing
+              </button>
+            </div>
+          </div>
+        `;
+
+        // Show ready message in results panel
+        document.getElementById("resultsList").innerHTML = `
+          <p style="color: #10b981; text-align: center; padding: 40px; font-weight: 600;">
+            ✓ Video ready. Click "Start Processing" to analyze with AI model.
+          </p>
+        `;
+      }
+
+      function updateVideoFilter() {
+        const brightness = document.getElementById("brightness").value;
+        const contrast = document.getElementById("contrast").value;
+        const saturation = document.getElementById("saturation").value;
+
+        document.getElementById("brightnessValue").textContent = brightness;
+        document.getElementById("contrastValue").textContent = contrast;
+        document.getElementById("saturationValue").textContent = saturation;
+
+        const video = document.getElementById("uploadedVideo");
+        if (video) {
+          video.style.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
+        }
+      }
+
+      async function startAnalysis() {
+        if (!uploadedFile) {
+          alert("Please upload a video first");
+          return;
+        }
+
+        // Show loading message
+        document.getElementById("resultsList").innerHTML = `
+          <p style="color: #2563EB; text-align: center; padding: 40px;">
+            🔄 Analyzing video with AI model... This may take a moment.
+          </p>
+        `;
+
+        try {
+          // Upload and analyze video
+          const formData = new FormData();
+          formData.append("file", uploadedFile);
+
+          const response = await fetch("/api/analyze-video", {
+            method: "POST",
+            credentials: "same-origin",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            if (response.status === 401) {
+              alert("Session expired. Please log in again.");
+              window.location.href = "/";
+              return;
+            }
+
+            let message = `Analysis failed (HTTP ${response.status})`;
+            try {
+              const data = await response.json();
+              if (data && (data.message || data.error)) {
+                message = data.message || data.error;
+              }
+              if (data && data.details) {
+                message += `\n\n${data.details}`;
+              }
+            } catch {
+              // ignore
+            }
+
+            throw new Error(message);
+          }
+
+          const result = await response.json();
+
+          if (result.success) {
+            const alerts = result.alerts || [];
+            const summary = result.summary || {};
+            const outputVideo = result.output_video;
+
+            const videoContainer = document.getElementById("videoContainer");
+
+            // Show analyzed video
+            if (outputVideo) {
+              const videoUrl = `/api/download-analyzed-video/${outputVideo}`;
+              console.log("Loading video from:", videoUrl);
+
+              const lowerName = String(outputVideo).toLowerCase();
+              const mimeType = lowerName.endsWith(".avi")
+                ? "video/x-msvideo"
+                : "video/mp4";
+
+              // Small delay to ensure file is ready
+              setTimeout(() => {
+                videoContainer.innerHTML = `
+                  <div style="display: flex; flex-direction: column; width: 100%; height: 100%; gap: 20px;">
+                    <video id="uploadedVideo" controls style="width: 100%; height: 100%; border-radius: 12px; object-fit: contain; background: #000;" preload="metadata">
+                      <source src="${videoUrl}?v=${Date.now()}" type="${mimeType}">
+                      Your browser does not support the video tag.
+                    </video>
+                  </div>
+                `;
+
+                // Add event listeners after creating video element
+                const videoElement = document.getElementById("uploadedVideo");
+                if (videoElement) {
+                  // Force reload in case the browser cached a prior failed attempt.
+                  try {
+                    videoElement.load();
+                  } catch (e) {
+                    // ignore
+                  }
+                  videoElement.addEventListener("error", function (e) {
+                    console.error("Video error:", e);
+                    const errorMsg = "Failed to load video - check server logs";
+                    document.getElementById(
+                      "resultsList"
+                    ).innerHTML += `<p style="color: #EF4444; margin-top: 10px;">⚠️ ${errorMsg}</p>`;
+                  });
+                  videoElement.addEventListener("canplay", function () {
+                    console.log("✓ Video ready to play");
+                  });
+                }
+              }, 300); // 300ms delay to ensure file is ready
+            }
+
+            if (alerts.length === 0) {
+              document.getElementById("resultsList").innerHTML = `
+                <p style="color: #9CA3AF; text-align: center; padding: 40px;">
+                  ✓ Video analyzed - No suspects detected
+                </p>
+              `;
+            } else {
+              let html = `
+                <div style="background: #111827; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #10B981;">
+                  <h4 style="color: #E5E7EB; margin: 0 0 10px 0;">📊 Analysis Summary</h4>
+                  <p style="color: #9CA3AF; margin: 5px 0; font-size: 12px;">
+                    Total Frames: ${summary.total_frames || 0}
+                  </p>
+                  <p style="color: #9CA3AF; margin: 5px 0; font-size: 12px;">
+                    Duration: ${(summary.duration_seconds || 0).toFixed(1)}s
+                  </p>
+                  <p style="color: #10B981; margin: 5px 0; font-size: 12px; font-weight: bold;">
+                    🚨 Suspects Found: ${alerts.length}
+                  </p>
+                </div>
+              `;
+
+              alerts.forEach((alert, index) => {
+                const confidence = Math.round((alert.confidence || 0) * 100);
+                const time = alert.time_offset
+                  ? formatTime(alert.time_offset)
+                  : "Unknown";
+                const color =
+                  confidence >= 90
+                    ? "#EF4444"
+                    : confidence >= 70
+                    ? "#F97316"
+                    : "#FBBF24";
+
+                html += `
+                  <div class="result-item" style="border-left: 4px solid ${color}; cursor: pointer;" onclick="seekToAlert(${
+                  alert.time_offset
+                })">
+                    <div class="result-thumbnail" style="background: linear-gradient(135deg, ${color}22, ${color}44); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                      ${confidence >= 90 ? "🚨" : "⚠️"}
+                    </div>
+                    <div class="result-info" style="flex: 1;">
+                      <h4 style="color: #E5E7EB;">${
+                        alert.suspect || "Unknown Suspect"
+                      }</h4>
+                      <p style="color: #9CA3AF; font-size: 11px;">
+                        Frame: ${
+                          alert.frame_index
+                        } | Time: ${time} | Confidence: <span style="color: ${color}; font-weight: bold;">${confidence}%</span>
+                      </p>
+                    </div>
+                  </div>
+                `;
+              });
+
+              document.getElementById("resultsList").innerHTML = html;
+            }
+          } else {
+            document.getElementById("resultsList").innerHTML = `
+              <p style="color: #EF4444; text-align: center; padding: 40px;">
+                ❌ ${result.message || "Analysis failed"}
+              </p>
+            `;
+          }
+        } catch (error) {
+          console.error("Error:", error);
+          document.getElementById("resultsList").innerHTML = `
+            <p style="color: #EF4444; text-align: center; padding: 40px;">
+              ❌ Error: ${error.message}
+            </p>
+          `;
+        }
+      }
+
+      function formatTime(seconds) {
+        const hrs = Math.floor(seconds / 3600);
+        const mins = Math.floor((seconds % 3600) / 60);
+        const secs = Math.floor(seconds % 60);
+
+        if (hrs > 0) {
+          return `${hrs.toString().padStart(2, "0")}:${mins
+            .toString()
+            .padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+        }
+        return `${mins.toString().padStart(2, "0")}:${secs
+          .toString()
+          .padStart(2, "0")}`;
+      }
+
+      function seekToAlert(timeOffset) {
+        const videoElement = document.getElementById("uploadedVideo");
+        if (videoElement) {
+          videoElement.currentTime = timeOffset;
+          videoElement.play();
+        }
+      }
+    </script>
+  </body>
+</html>

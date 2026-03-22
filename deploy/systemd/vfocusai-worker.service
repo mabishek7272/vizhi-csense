@@ -1,0 +1,24 @@
+[Unit]
+Description=vFocusAI Face Detection Worker
+After=vfocusai-streaming.service
+Requires=vfocusai-streaming.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/projects/vizhi/app/coreai
+Environment="PATH=/opt/projects/vizhi/venv/bin"
+Environment="PYTHONPATH=/opt/projects/vizhi/app"
+ExecStart=/opt/projects/vizhi/venv/bin/python -m streaming.face_worker
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Resource limits
+MemoryLimit=2G
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

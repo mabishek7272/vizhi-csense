@@ -1,0 +1,23 @@
+[Unit]
+Description=vFocusAI WebSocket Streaming Service
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/projects/vizhi/app/coreai
+Environment="PATH=/opt/projects/vizhi/venv/bin"
+Environment="PYTHONPATH=/opt/projects/vizhi/app"
+ExecStart=/opt/projects/vizhi/venv/bin/uvicorn streaming.ws_server:app --host 127.0.0.1 --port 8001 --workers 1
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Resource limits
+MemoryLimit=1G
+CPUQuota=100%
+
+[Install]
+WantedBy=multi-user.target

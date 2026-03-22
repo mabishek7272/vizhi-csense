@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Vizhi-FocusAI</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+   <style>
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #0F172A;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+      border: 1px solid #1F2937;
+      border-left: 5px solid #C8A951;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-card.alert {
+      border-color: #ffffff;
+      /* High alert uses White */
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+    }
+
+    .stat-card.success {
+      border-color: #FFD700;
+      /* Success uses Bright Gold */
+    }
+
+    .stat-card h3 {
+      color: #9CA3AF;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #E5E7EB;
+      margin-bottom: 8px;
+    }
+
+    .stat-description {
+      color: #9CA3AF;
+      font-size: 12px;
+    }
+
+    .quick-actions {
+      background: #0F172A;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+      border: 1px solid #1F2937;
+      border-top: 2px solid #C8A951;
+    }
+
+    .quick-actions h3 {
+      margin-bottom: 20px;
+      color: #333;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .action-btn {
+      padding: 15px;
+      border: 1px solid #1F2937;
+      border-radius: 8px;
+      background: #111827;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.3s;
+      text-decoration: none;
+      color: #E5E7EB;
+      font-weight: 600;
+    }
+
+    .action-btn:hover {
+      border-color: #2563EB;
+      background: rgba(37, 99, 235, 0.1);
+    }
+
+    .action-btn.primary {
+      background: #C8A951;
+      border-color: #C8A951;
+      color: #0B0E14;
+      font-weight: 700;
+    }
+
+    .action-btn.primary:hover {
+      box-shadow: 0 4px 15px rgba(200, 169, 81, 0.3);
+      background: #B8962E;
+      border-color: #B8962E;
+    }
+
+    .system-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .status-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #C5A021;
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 10px #C5A021;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
+    }
+  </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <nav class="sidebar">
+        <div class="logo">
+          <div class="logo-icon"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo"></div>
+          <div class="logo-text">
+            <div class="logo-title">VIZHI</div>
+            <div class="logo-subtitle">v1.0</div>
+          </div>
+        </div>
+
+        <ul class="nav-menu">
+          <li>
+            <a href="/dashboard" class="nav-item active"
+              > Dashboard</a
+            >
+          </li>
+          <li>
+            <a href="/configuration" class="nav-item"
+              > Configuration</a
+            >
+          </li>
+          <li>
+            <a href="/enrollment" class="nav-item"
+              > Suspect Management</a
+            >
+          </li>
+          <li>
+            <a href="/monitoring" class="nav-item"
+              > Live Monitoring</a
+            >
+          </li>
+        </ul>
+
+        <div class="nav-footer">
+          <a href="/logout" class="logout-btn"> Logout</a>
+        </div>
+      </nav>
+
+      <div class="main-content">
+        <header class="top-bar">
+          <h1>Dashboard</h1>
+          <div class="user-info">
+            <span class="user-name">System Administrator</span>
+            <div class="user-avatar">A</div>
+          </div>
+        </header>
+
+        <div class="content-area">
+          <h2 style="margin-bottom: 25px; color: #333">System Overview</h2>
+
+          <div class="dashboard-grid">
+            <div class="stat-card">
+              <h3>Enrolled Suspects</h3>
+              <div class="stat-value" id="enrolledCount">0</div>
+              <div class="stat-description">Active threat profiles</div>
+            </div>
+
+            <div class="stat-card success">
+              <h3>Total Suspects</h3>
+              <div class="stat-value" id="totalCount">0</div>
+              <div class="stat-description">In database</div>
+            </div>
+
+            <div class="stat-card alert">
+              <h3>Total Alerts</h3>
+              <div class="stat-value" id="alertCount">0</div>
+              <div class="stat-description">Detections recorded</div>
+            </div>
+
+            <div class="stat-card">
+              <h3>System Status</h3>
+              <div class="stat-value" style="font-size: 20px">
+                <div class="system-status">
+                  <div class="status-indicator"></div>
+                  <span style="color: #51cf66">Operational</span>
+                </div>
+              </div>
+              <div class="stat-description" id="systemTime">Loading...</div>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-grid">
+              <a href="/configuration" class="action-btn primary">
+                ⚙️ Configure Camera
+              </a>
+              <a href="/enrollment" class="action-btn primary">
+                👤 Manage Suspects
+              </a>
+              <a href="/monitoring" class="action-btn primary">
+                📹 Start Monitoring
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function loadDashboardStats() {
+        try {
+          const response = await fetch("/api/dashboard-stats");
+          const data = await response.json();
+
+          document.getElementById("enrolledCount").textContent =
+            data.enrolled_suspects;
+          document.getElementById("totalCount").textContent =
+            data.total_suspects;
+          document.getElementById("alertCount").textContent = data.total_alerts;
+        } catch (error) {
+          console.error("Error loading stats:", error);
+        }
+      }
+
+      function updateSystemTime() {
+        const now = new Date();
+        document.getElementById("systemTime").textContent = now.toLocaleString(
+          "en-US",
+          {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          }
+        );
+      }
+
+      // Load initial data
+      loadDashboardStats();
+      updateSystemTime();
+      setInterval(updateSystemTime, 1000);
+      setInterval(loadDashboardStats, 5000);
+    </script>
+  </body>
+</html>

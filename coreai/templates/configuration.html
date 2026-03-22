@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Config - vFocusAI</title>
+    <!-- Basic Bootstrap for reliability -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0F172A;
+            color: #fff;
+            padding-top: 20px;
+        }
+
+        .card {
+            background-color: #1E293B;
+            border: 1px solid #334155;
+            margin-bottom: 20px;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: #0F172A;
+            border: 1px solid #475569;
+            color: #fff;
+        }
+
+        .form-control:focus {
+            background-color: #0F172A;
+            color: #fff;
+            border-color: #6366F1;
+        }
+
+        .btn-primary {
+            background-color: #6366F1;
+            border-color: #6366F1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2 class="mb-4">⚙️ System Configuration</h2>
+
+        <!-- Token Generator -->
+        <div class="card p-3">
+            <h4 class="text-warning">🚀 Remote Agent Token</h4>
+            <p class="text-secondary">Use this token for Windows Agent authentication.</p>
+            <div class="input-group mb-3">
+                <input type="text" id="tokenBox" class="form-control" readonly placeholder="Click Generate...">
+                <button class="btn btn-primary" onclick="genToken()">Generate Token</button>
+            </div>
+        </div>
+
+        <!-- Camera Setup -->
+        <div class="card p-3">
+            <h4>📸 Camera Setup</h4>
+            <div class="mb-3">
+                <label>Camera Name</label>
+                <input type="text" id="camName" class="form-control" value="My Camera">
+            </div>
+            <div class="mb-3">
+                <label>Source Type</label>
+                <select id="camType" class="form-select">
+                    <option value="IP">IP Camera / CCTV / Agent</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Stream URL</label>
+                <input type="text" id="camUrl" class="form-control"
+                    placeholder="http://127.0.0.1:8001/video_feed?client_id=my_pc">
+                <small class="text-secondary">For Agent:
+                    <code>http://127.0.0.1:8001/video_feed?client_id=my_pc</code></small>
+            </div>
+            <button class="btn btn-success" onclick="saveCam()">Add/Save Camera</button>
+        </div>
+
+        <!-- Existing Configs List (Simple View) -->
+        <div class="card p-3">
+            <h4>📋 Existing Cameras</h4>
+            <pre id="currentConfig" style="background:#000; padding:10px; border-radius:5px;">Loading...</pre>
+        </div>
+
+        <!-- Back to Dashboard -->
+        <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+
+    </div>
+    <script>
+        // Load Config on Start
+        window.onload = async function () {
+            try {
+                let res = await fetch('/api/get_config');
+                let data = await res.json();
+                document.getElementById('currentConfig').innerText = JSON.stringify(data, null, 2);
+            } catch (e) { }
+        };
+
+        async function genToken() {
+            try {
+                let res = await fetch('/api/generate-token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+                let data = await res.json();
+                document.getElementById('tokenBox').value = data.token;
+            } catch (e) { alert(e); }
+        }
+
+        async function saveCam() {
+            let payload = {
+                id: "cam_" + Date.now(),
+                name: document.getElementById('camName').value,
+                source_type: document.getElementById('camType').value,
+                url: document.getElementById('camUrl').value
+            };
+
+            try {
+                let res = await fetch('/api/save_config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                let data = await res.json();
+                if (data.success) {
+                    alert("✅ Saved Successfully!");
+                    location.reload();
+                }
+                else alert("❌ Error: " + data.message);
+            } catch (e) { alert("❌ Error: " + e); }
+        }
+    </script>
+</body>
+
+</html>

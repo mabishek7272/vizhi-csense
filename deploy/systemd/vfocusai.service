@@ -1,0 +1,40 @@
+[Unit]
+Description=vFocusAI Backend Service - AI-Powered Security Monitoring
+After=network.target
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/vfocusai
+Environment="PATH=/opt/vfocusai/venv/bin"
+Environment="PYTHONPATH=/opt/vfocusai"
+Environment="PYTHONUNBUFFERED=1"
+Environment="HOME=/opt/vfocusai"
+
+ExecStart=/opt/vfocusai/venv/bin/gunicorn \
+    --config /opt/vfocusai/coreai/gunicorn_config.py \
+    --pid /opt/vfocusai/gunicorn.pid \
+    wsgi:app
+
+# Restart policy
+Restart=always
+RestartSec=10
+StartLimitBurst=5
+StartLimitInterval=60
+
+# Resource limits
+MemoryLimit=6G
+CPUQuota=350%
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=vfocusai
+
+[Install]
+WantedBy=multi-user.target

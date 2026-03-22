@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mode Selection - Security Operations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <style>
+        body {
+            background: #0B0E14;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .selection-container {
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+        }
+
+        .selection-header {
+            margin-bottom: 50px;
+        }
+
+        .selection-header h1 {
+            color: #C8A951;
+            font-size: 32px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .selection-header p {
+            color: #9CA3AF;
+            font-size: 16px;
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .mode-card {
+            background: #0F172A;
+            border: 1px solid #1F2937;
+            border-radius: 12px;
+            padding: 40px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            transition: background 0.3s;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-10px);
+            border-color: #C8A951;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .mode-card.online-mode:hover::before {
+            background: #C8A951;
+        }
+
+        .mode-card.offline-mode:hover::before {
+            background: #2563EB;
+        }
+
+        .mode-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin-bottom: 25px;
+            border: 1px solid #1F2937;
+            transition: all 0.3s;
+        }
+
+        .mode-card:hover .mode-icon {
+            background: rgba(200, 169, 81, 0.1);
+            border-color: #C8A951;
+            transform: scale(1.1);
+        }
+
+        .mode-card.offline-mode:hover .mode-icon {
+            background: rgba(37, 99, 235, 0.1);
+            border-color: #2563EB;
+        }
+
+        .mode-title {
+            color: #E5E7EB;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .mode-description {
+            color: #9CA3AF;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .online-btn {
+            background: #C8A951;
+            color: #0B0E14;
+            border: none;
+        }
+
+        .mode-card.online-mode:hover .online-btn {
+            background: #B8962E;
+            box-shadow: 0 0 20px rgba(200, 169, 81, 0.4);
+        }
+
+        .offline-btn {
+            background: #2563EB;
+            color: #ffffff;
+            border: none;
+        }
+
+        .mode-card.offline-mode:hover .offline-btn {
+            background: #1D4ED8;
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .mode-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="selection-container">
+        <div class="selection-header">
+            <h1>Select Operation Mode</h1>
+            <p>Choose your surveillance environment to continue</p>
+        </div>
+
+        <div class="mode-grid">
+            <a href="/dashboard" class="mode-card online-mode">
+                <div class="mode-icon">📡</div>
+                <div class="mode-title">Online Mode</div>
+                <div class="mode-description">
+                    Real-time surveillance with live camera feeds. Ideal for active monitoring,
+                    instant threat detection, and live suspect tracking.
+                </div>
+                <div class="mode-btn online-btn">Enter Live Dashboard</div>
+            </a>
+
+            <a href="/offline-analysis" class="mode-card offline-mode">
+                <div class="mode-icon">💾</div>
+                <div class="mode-title">Offline Mode</div>
+                <div class="mode-description">
+                    Detailed forensic analysis of recorded footage. Process video files,
+                    generate evidence reports, and perform batch scanning.
+                </div>
+                <div class="mode-btn offline-btn">Enter Forensic Lab</div>
+            </a>
+        </div>
+
+        <div style="margin-top: 50px;">
+            <a href="/logout" style="color: #9CA3AF; text-decoration: none; font-size: 14px;">← Back to Logout</a>
+        </div>
+    </div>
+</body>
+
+</html>
